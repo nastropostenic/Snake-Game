@@ -97,9 +97,7 @@ namespace Snake_Game
             {
                 Coordinate newPosition = RandomPosition(Object._SizeX, Object._SizeY);
                 if (FindDistance(newPosition, anchorPoint) < (int)PixelDistances.MinimumForAppleToSpawn && i < LoopThroughAvailablePositions - 1)
-                {
-                    continue;
-                }
+                    { continue; }
 
                 Object._Position = newPosition;
                 return;
@@ -268,6 +266,9 @@ namespace Snake_Game
             double progress = ((ScrollObject._Position._X - ScrollWheel._Position._X) / Convert.ToDouble(ScrollWheel._SizeX)) + 0.5;
             GameStatistics.Speed = Convert.ToInt32(progress * MaxSpeed);
 
+            if (_currentMouseState.LeftButton != ButtonState.Pressed)
+                { holdingSlider = false; }
+
             if (_currentMouseState.LeftButton == ButtonState.Pressed && ScrollObject._ObjectDimensions.Contains(_currentMouseState.Position))
             {
                 if (_previousMouseState.LeftButton != ButtonState.Pressed)
@@ -276,17 +277,9 @@ namespace Snake_Game
                     offset = FindDistance(new Coordinate(ScrollObject._Position._X, 0), new Coordinate(_currentMouseState.X, 0));
                 }
             }
-            if (_currentMouseState.LeftButton != ButtonState.Pressed)
-            {
-                holdingSlider = false;
-            }
-            if (holdingSlider)
-            {
-                if (ScrollWheel._ObjectDimensions.Contains(new Point(currentPosition, ScrollObject._Position._Y)))
-                {
-                    ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y);
-                }
-            }
+
+            if (holdingSlider && ScrollWheel._ObjectDimensions.Contains(new Point(currentPosition, ScrollObject._Position._Y)))
+                { ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y); }
 
             if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position))
             {
@@ -333,14 +326,12 @@ namespace Snake_Game
             if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position))
             {
                 if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                    GameStatistics.StartGame();
+                    { GameStatistics.StartGame(); }
             }
             if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position))
             {
                 if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                {
-                    settings = true;
-                }
+                    { settings = true; }
             }
         }
 
@@ -375,13 +366,13 @@ namespace Snake_Game
                 GameStatistics.SnakeParts[i].OldPositions.Add(GameStatistics.SnakeParts[i]._Position);
 
                 if (i < 1)
-                    continue;
+                    { continue; }
 
                 if (GameStatistics.SnakeParts[i - 1].OldPositions.Count < FrameDelay)
-                    continue;
+                { continue; }
 
                 if (FindDistance(GameStatistics.SnakeHeadObject._Position, GameStatistics.SnakeParts[i]._Position) < (int)PixelDistances.DistanceForHeadToCollideWithBody)
-                    _ = GameStatistics.GameOver();
+                    { _ = GameStatistics.GameOver(); }
 
                 GameStatistics.SnakeParts[i]._Position = GameStatistics.SnakeParts[i - 1].OldPositions[0];
                 GameStatistics.SnakeParts[i - 1].OldPositions.RemoveAt(0);
@@ -392,13 +383,13 @@ namespace Snake_Game
             // HANDLES MOVEMENT
 
             if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Down && (Keyboard.GetState().IsKeyDown(Keys.W) || Keyboard.GetState().IsKeyDown(Keys.Up)))
-                GameStatistics.SnakeHeadObject.MoveDirection = Direction.Up;
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Up; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Right && (Keyboard.GetState().IsKeyDown(Keys.A) || Keyboard.GetState().IsKeyDown(Keys.Left)))
-                GameStatistics.SnakeHeadObject.MoveDirection = Direction.Left;
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Left; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Left && (Keyboard.GetState().IsKeyDown(Keys.D) || Keyboard.GetState().IsKeyDown(Keys.Right)))
-                GameStatistics.SnakeHeadObject.MoveDirection = Direction.Right;
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Right; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Up && (Keyboard.GetState().IsKeyDown(Keys.S) || Keyboard.GetState().IsKeyDown(Keys.Down)))
-                GameStatistics.SnakeHeadObject.MoveDirection = Direction.Down;
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Down; }
 
             switch (GameStatistics.SnakeHeadObject.MoveDirection)
             {
@@ -420,7 +411,7 @@ namespace Snake_Game
 
             if (GameStatistics.SnakeHeadObject._Position._X <= 0 || GameStatistics.SnakeHeadObject._Position._X + GameStatistics.SnakeHeadObject._SizeX >= WindowWidth
                 || GameStatistics.SnakeHeadObject._Position._Y <= 0 || GameStatistics.SnakeHeadObject._Position._Y + GameStatistics.SnakeHeadObject._SizeY >= WindowHeight)
-            { _ = GameStatistics.GameOver(); }
+                { _ = GameStatistics.GameOver(); }
 
             // HANDLES COLLECTING APPLE
 
