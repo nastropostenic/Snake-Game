@@ -20,12 +20,14 @@ namespace Snake_Game
         private Texture2D _appleSprite;
         private Texture2D _testingBox;
 
-        private const int Speed = 5;
+        private const int BaseSpeed = 5;
+        private const int MaxSpeed = 20;
         private const int WindowWidth = 1280;
         private const int WindowHeight = 720;
-        private const int FrameDelay = 22;
         private const int LoopThroughAvailablePositions = 1000;
         private const int GameOverScreenDuration = 5;
+
+        private double FrameDelay => 120 / GameStatistics.Speed;
 
         private MouseState _currentMouseState;
         private MouseState _previousMouseState;
@@ -167,6 +169,7 @@ namespace Snake_Game
             public GameStates GameState { get; private set; }
             public int HighScore { get; private set; } = 0;
             public int _Score { get; private set; }
+            public int Speed = BaseSpeed;
 
             public GameStatisticsTemplate(int Score)
             {
@@ -247,25 +250,119 @@ namespace Snake_Game
             _pixel.SetData(new[] { Color.White });
         }
 
-        private MenuObject StartObject = new MenuObject(new Coordinate(CentrePoint._X, CentrePoint._Y - WindowHeight / 10), 250, 100);
-        
+        private MenuObject StartObject = new MenuObject(new Coordinate(CentrePoint._X, 2 * WindowHeight / 10), 250, 100);
+        private MenuObject SettingsObject = new MenuObject(new Coordinate(CentrePoint._X, 4 * WindowHeight / 10), 250, 100);
+        private MenuObject InfoObject = new MenuObject(new Coordinate(CentrePoint._X, 6 * WindowHeight / 10), 250, 100);
+
+        private MenuObject ExitSettings = new MenuObject(new Coordinate(CentrePoint._X, 2 * WindowHeight / 10), 250, 100);
+        private MenuObject ScrollWheel = new MenuObject(new Coordinate(CentrePoint._X, CentrePoint._Y), 350, 50);
+        private MenuObject ScrollObject = new MenuObject(new Coordinate(CentrePoint._X, CentrePoint._Y), 60, 60);
+
+        private bool settings = false;
+        private bool holdingSlider = false;
+        private int offset = 0;
+        private void UpdateMenuSettings()
+        {
+            int currentPosition = _currentMouseState.X + offset;
+
+            double progress = ((ScrollObject._Position._X - ScrollWheel._Position._X) / Convert.ToDouble(ScrollWheel._SizeX)) + 0.5;
+            GameStatistics.Speed = Convert.ToInt32(progress * MaxSpeed);
+
+            if (_currentMouseState.LeftButton == ButtonState.Pressed && ScrollObject._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_previousMouseState.LeftButton != ButtonState.Pressed)
+                {
+                    holdingSlider = true;
+                    offset = FindDistance(new Coordinate(ScrollObject._Position._X, 0), new Coordinate(_currentMouseState.X, 0));
+                }
+            }
+            if (_currentMouseState.LeftButton != ButtonState.Pressed)
+            {
+                holdingSlider = false;
+            }
+            if (holdingSlider)
+            {
+                if (ScrollWheel._ObjectDimensions.Contains(new Point(currentPosition, ScrollObject._Position._Y)))
+                {
+                    ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y);
+                }
+            }
+
+            if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
+                {
+                    holdingSlider = false;
+                    settings = false;
+                }
+            }
+        }
+
+        private void DrawMenuSettings()
+        {
+            _spriteBatch.Draw(_testingBox,
+                ScrollWheel._ObjectDimensions,
+                Color.Black
+            );
+            _spriteBatch.Draw(_testingBox,
+                ScrollObject._ObjectDimensions,
+                Color.White
+            );
+            _spriteBatch.Draw(_testingBox,
+                ExitSettings._ObjectDimensions,
+                Color.Red
+            );
+            _spriteBatch.DrawString(
+                _font,
+                $"Speed: {GameStatistics.Speed}",
+                new Vector2(0, _font.LineSpacing),
+                Color.Red
+            );
+        }
         private void UpdateGameMenu()
         {
             _previousMouseState = _currentMouseState;
             _currentMouseState = Mouse.GetState();
+
+            if (settings)
+            {
+                UpdateMenuSettings();
+                return;
+            }
 
             if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position))
             {
                 if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
                     GameStatistics.StartGame();
             }
+            if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
+                {
+                    settings = true;
+                }
+            }
         }
 
         private void DrawGameMenu()
         {
+            if (settings)
+            {
+                DrawMenuSettings();
+                return;
+            }
+
             _spriteBatch.Draw(_testingBox,
                 StartObject._ObjectDimensions,
                 Color.Red
+            );
+            _spriteBatch.Draw(_testingBox,
+                SettingsObject._ObjectDimensions,
+                Color.Blue
+            );
+            _spriteBatch.Draw(_testingBox,
+                InfoObject._ObjectDimensions,
+                Color.Black
             );
         }
 
@@ -306,16 +403,16 @@ namespace Snake_Game
             switch (GameStatistics.SnakeHeadObject.MoveDirection)
             {
                 case Direction.Up:
-                    GameStatistics.SnakeHeadObject._Position._Y -= Speed;
+                    GameStatistics.SnakeHeadObject._Position._Y -= GameStatistics.Speed;
                     break;
                 case Direction.Left:
-                    GameStatistics.SnakeHeadObject._Position._X -= Speed;
+                    GameStatistics.SnakeHeadObject._Position._X -= GameStatistics.Speed;
                     break;
                 case Direction.Right:
-                    GameStatistics.SnakeHeadObject._Position._X += Speed;
+                    GameStatistics.SnakeHeadObject._Position._X += GameStatistics.Speed;
                     break;
                 case Direction.Down:
-                    GameStatistics.SnakeHeadObject._Position._Y += Speed;
+                    GameStatistics.SnakeHeadObject._Position._Y += GameStatistics.Speed;
                     break;
             }
 
