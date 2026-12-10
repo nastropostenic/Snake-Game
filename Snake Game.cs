@@ -170,18 +170,12 @@ namespace Snake_Game
             public int Speed = BaseSpeed;
 
             public GameStatisticsTemplate(int Score)
-            {
-                _Score = Score;
-            }
+                { _Score = Score; }
 
             public void ResetScore()
-            {
-                _Score = 0;
-            }
+                { _Score = 0; }
             public void IncreaseScore()
-            {
-                _Score++;
-            }
+                { _Score++; }
 
             public void StartGame()
             {
@@ -207,12 +201,10 @@ namespace Snake_Game
                 SnakeParts.Clear();
 
                 await Task.Delay(1000 * GameOverScreenDuration);
-                Menu();
+                OpenMenu();
             }
-            public void Menu()
-            {
-                GameState = GameStates.Menu;
-            }
+            public void OpenMenu()
+                { GameState = GameStates.Menu; }
         }
 
         public static GameStatisticsTemplate GameStatistics = new GameStatisticsTemplate(0);
@@ -232,7 +224,7 @@ namespace Snake_Game
             _graphics.PreferredBackBufferHeight = WindowHeight;
             _graphics.ApplyChanges();
 
-            GameStatistics.Menu();
+            GameStatistics.OpenMenu();
 
             base.Initialize();
         }
@@ -369,7 +361,7 @@ namespace Snake_Game
                     { continue; }
 
                 if (GameStatistics.SnakeParts[i - 1].OldPositions.Count < FrameDelay)
-                { continue; }
+                    { continue; }
 
                 if (FindDistance(GameStatistics.SnakeHeadObject._Position, GameStatistics.SnakeParts[i]._Position) < (int)PixelDistances.DistanceForHeadToCollideWithBody)
                     { _ = GameStatistics.GameOver(); }
@@ -426,11 +418,13 @@ namespace Snake_Game
 
         private void DrawGameStarted()
         {
-            foreach (var snake in GameStatistics.SnakeParts)
+            foreach (var snakePart in GameStatistics.SnakeParts)
+            {
                 _spriteBatch.Draw(_pixel,
-                    new Rectangle(snake._Position._X, snake._Position._Y, snake._SizeX, snake._SizeY),
+                    new Rectangle(snakePart._Position._X, snakePart._Position._Y, snakePart._SizeX, snakePart._SizeY),
                     Color.Green
                 );
+            }
 
             _spriteBatch.Draw(_appleSprite,
                 new Rectangle(GameStatistics.AppleObject._Position._X, GameStatistics.AppleObject._Position._Y, GameStatistics.AppleObject._SizeX, GameStatistics.AppleObject._SizeY),
