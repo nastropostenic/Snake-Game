@@ -29,8 +29,8 @@ namespace Snake_Game
 
         private double FrameDelay => 120 / GameStatistics.Speed;
 
-        private MouseState _currentMouseState;
-        private MouseState _previousMouseState;
+        private static MouseState _currentMouseState;
+        private static MouseState _previousMouseState;
 
         public enum GameStates
         {
@@ -72,6 +72,11 @@ namespace Snake_Game
                 _X = X;
                 _Y = Y;
             }
+        }
+
+        public static bool Clicked()
+        {
+            return (_currentMouseState.LeftButton == ButtonState.Pressed);
         }
 
         public static int FindDistance(Coordinate point1, Coordinate point2)
@@ -132,9 +137,7 @@ namespace Snake_Game
         public class SnakeBody : GameObject
         {
             public SnakeBody(Coordinate Position)
-            {
-                _Position = Position;
-            }
+                {  _Position = Position; }
         }
 
         public class Apple : GameObject
@@ -273,13 +276,10 @@ namespace Snake_Game
             if (holdingSlider && ScrollWheel._ObjectDimensions.Contains(new Point(currentPosition, ScrollObject._Position._Y)))
                 { ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y); }
 
-            if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position))
+            if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position) && Clicked())
             {
-                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                {
-                    holdingSlider = false;
-                    settings = false;
-                }
+                holdingSlider = false;
+                settings = false;
             }
         }
 
@@ -315,16 +315,10 @@ namespace Snake_Game
                 return;
             }
 
-            if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position))
-            {
-                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                    { GameStatistics.StartGame(); }
-            }
-            if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position))
-            {
-                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                    { settings = true; }
-            }
+            if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position) && Clicked())
+                { GameStatistics.StartGame(); }
+            if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position) && Clicked())
+                { settings = true; }
         }
 
         private void DrawGameMenu()
