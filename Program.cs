@@ -1,2 +1,2 @@
-﻿using var game = new Snake_Game.Snake_Game();
+﻿using var game = new SnakeGame.SnakeGame();
 game.Run();

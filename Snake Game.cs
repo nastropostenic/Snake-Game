@@ -5,9 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Snake_Game
+namespace SnakeGame
 {
-    public partial class Snake_Game : Game
+    public partial class SnakeGame : Game
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
@@ -16,33 +16,34 @@ namespace Snake_Game
         private Texture2D _appleSprite;
         private Texture2D _testingBox;
 
-        private const int BaseSpeed = 5;
-        private const int MaxSpeed = 20;
         private const int WindowWidth = 1280;
         private const int WindowHeight = 720;
+        private const string DeathText = "You died!";
+        private const int BaseSpeed = 5;
+        private const int MaxSpeed = 20;
         private const int LoopThroughAvailablePositions = 1000;
         private const int GameOverScreenDuration = 5;
 
         private double FrameDelay => 120 / GameStatistics.Speed;
 
-        private MouseState _currentMouseState;
-        private MouseState _previousMouseState;
+        private static MouseState s_currentMouseState;
+        private static MouseState s_previousMouseState;
 
-        private enum GameStates
+        private enum GameState
         {
             Menu,
             Started,
             Ended
         }
 
-        private enum PixelDistances
+        private enum PixelDistance
         {
-            MinimumForAppleToSpawn = 500,
-            FromSnakeToAppleForCollection = 100,
-            DistanceForHeadToCollideWithBody = 50
+            MinimumAppleSpawn = 500,
+            SnakeToAppleCollection = 100,
+            BodyHeadCollision = 50
         }
 
-        private enum Sizes
+        private enum Size
         {
             SnakePartSizeX = 100,
             SnakePartSizeY = 100,
@@ -58,15 +59,22 @@ namespace Snake_Game
             Down
         }
 
+        private enum MouseAction
+        {
+            Click,
+            Hold,
+            Release,
+        }
+
         private struct Coordinate
         {
-            public int _X;
-            public int _Y;
+            public int X;
+            public int Y;
 
-            public Coordinate(int X, int Y)
+            public Coordinate(int x, int y)
             {
-                _X = X;
-                _Y = Y;
+                X = x;
+                Y = y;
             }
         }
 
@@ -79,32 +87,32 @@ namespace Snake_Game
             public static Apple AppleObject { get; private set; }
             public static List<GameObject> SnakeParts = new List<GameObject>();
 
-            public static GameStates GameState { get; private set; }
+            public static GameState GameState { get; private set; }
             public static int HighScore { get; private set; } = 0;
-            public static int _Score { get; private set; }
+            public static int Score { get; private set; }
             public static int Speed = BaseSpeed;
 
             public static void ResetScore()
-            { _Score = 0; }
+                { Score = 0; }
             public static void IncreaseScore()
-            { _Score++; }
+                { Score++; }
 
             public static void StartGame()
             {
                 ResetScore();
 
                 SnakeHeadObject = new SnakeHead();
-                AppleObject = new Apple((int)Sizes.AppleSizeX, (int)Sizes.AppleSizeY);
+                AppleObject = new Apple((int)Size.AppleSizeX, (int)Size.AppleSizeY);
                 SnakeParts.Add(GameStatistics.SnakeHeadObject);
                 SetRandomPosition(GameStatistics.AppleObject, CentrePoint);
 
-                GameState = GameStates.Started;
+                GameState = GameState.Started;
             }
             public static async Task GameOver()
             {
-                GameState = GameStates.Ended;
+                GameState = GameState.Ended;
 
-                HighScore = (HighScore < _Score) ? _Score : HighScore;
+                HighScore = (HighScore < Score) ? Score : HighScore;
 
                 await Task.Delay(5);
 
@@ -116,16 +124,16 @@ namespace Snake_Game
                 OpenMenu();
             }
             public static void OpenMenu()
-            { GameState = GameStates.Menu; }
+                { GameState = GameState.Menu; }
         }
 
         // objects
 
         private class GameObject
         {
-            public Coordinate _Position = ChangeAnchorPointToCentre(CentrePoint, (int)Sizes.SnakePartSizeX, (int)Sizes.SnakePartSizeY);
-            public int _SizeX = (int)Sizes.SnakePartSizeX;
-            public int _SizeY = (int)Sizes.SnakePartSizeY;
+            public Coordinate Position = ChangeAnchorPointToCentre(CentrePoint, (int)Size.SnakePartSizeX, (int)Size.SnakePartSizeY);
+            public int SizeX = (int)Size.SnakePartSizeX;
+            public int SizeY = (int)Size.SnakePartSizeY;
 
             public List<Coordinate> OldPositions = new List<Coordinate>();
         }
@@ -137,22 +145,20 @@ namespace Snake_Game
 
         private class SnakeBody : GameObject
         {
-            public SnakeBody(Coordinate Position)
-            {
-                _Position = Position;
-            }
+            public SnakeBody(Coordinate position)
+                { Position = position; }
         }
 
         private class Apple : GameObject
         {
             public Apple(int sizeX, int sizeY)
             {
-                _SizeX = sizeX;
-                _SizeY = sizeY;
+                SizeX = sizeX;
+                SizeY = sizeY;
             }
         }
 
-        public Snake_Game()
+        public SnakeGame()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
@@ -187,10 +193,10 @@ namespace Snake_Game
 
             switch (GameStatistics.GameState)
             {
-                case GameStates.Menu:
+                case GameState.Menu:
                     UpdateGameMenu();
                     break; 
-                case GameStates.Started:
+                case GameState.Started:
                     UpdateGameStarted();
                     break;
             }
@@ -206,13 +212,13 @@ namespace Snake_Game
 
             switch (GameStatistics.GameState)
             {
-                case GameStates.Menu:
+                case GameState.Menu:
                     DrawGameMenu();
                     break;
-                case GameStates.Started:
+                case GameState.Started:
                     DrawGameStarted();
                     break;
-                case GameStates.Ended:
+                case GameState.Ended:
                     DrawGameOver();
                     break;
             }

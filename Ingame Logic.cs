@@ -3,9 +3,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 
-namespace Snake_Game
+namespace SnakeGame
 {
-    partial class Snake_Game
+    partial class SnakeGame
     {
         private void UpdateGameStarted()
         {
@@ -13,18 +13,18 @@ namespace Snake_Game
 
             for (int i = 0; i < GameStatistics.SnakeParts.Count; i++)
             {
-                GameStatistics.SnakeParts[i].OldPositions.Add(GameStatistics.SnakeParts[i]._Position);
+                GameStatistics.SnakeParts[i].OldPositions.Add(GameStatistics.SnakeParts[i].Position);
 
                 if (i < 1)
-                { continue; }
+                    { continue; }
 
                 if (GameStatistics.SnakeParts[i - 1].OldPositions.Count < FrameDelay)
-                { continue; }
+                    { continue; }
 
-                if (FindDistance(GameStatistics.SnakeHeadObject._Position, GameStatistics.SnakeParts[i]._Position) < (int)PixelDistances.DistanceForHeadToCollideWithBody)
+                if (FindDistance(GameStatistics.SnakeHeadObject.Position, GameStatistics.SnakeParts[i].Position) < (int)PixelDistance.BodyHeadCollision)
                 { _ = GameStatistics.GameOver(); }
 
-                GameStatistics.SnakeParts[i]._Position = GameStatistics.SnakeParts[i - 1].OldPositions[0];
+                GameStatistics.SnakeParts[i].Position = GameStatistics.SnakeParts[i - 1].OldPositions[0];
                 GameStatistics.SnakeParts[i - 1].OldPositions.RemoveAt(0);
             }
 
@@ -33,44 +33,44 @@ namespace Snake_Game
             // HANDLES MOVEMENT
 
             if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Down && (Keyboard.GetState().IsKeyDown(Keys.W) || Keyboard.GetState().IsKeyDown(Keys.Up)))
-            { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Up; }
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Up; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Right && (Keyboard.GetState().IsKeyDown(Keys.A) || Keyboard.GetState().IsKeyDown(Keys.Left)))
-            { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Left; }
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Left; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Left && (Keyboard.GetState().IsKeyDown(Keys.D) || Keyboard.GetState().IsKeyDown(Keys.Right)))
-            { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Right; }
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Right; }
             else if (GameStatistics.SnakeHeadObject.MoveDirection != Direction.Up && (Keyboard.GetState().IsKeyDown(Keys.S) || Keyboard.GetState().IsKeyDown(Keys.Down)))
-            { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Down; }
+                { GameStatistics.SnakeHeadObject.MoveDirection = Direction.Down; }
 
             switch (GameStatistics.SnakeHeadObject.MoveDirection)
             {
                 case Direction.Up:
-                    GameStatistics.SnakeHeadObject._Position._Y -= GameStatistics.Speed;
+                    GameStatistics.SnakeHeadObject.Position.Y -= GameStatistics.Speed;
                     break;
                 case Direction.Left:
-                    GameStatistics.SnakeHeadObject._Position._X -= GameStatistics.Speed;
+                    GameStatistics.SnakeHeadObject.Position.X -= GameStatistics.Speed;
                     break;
                 case Direction.Right:
-                    GameStatistics.SnakeHeadObject._Position._X += GameStatistics.Speed;
+                    GameStatistics.SnakeHeadObject.Position.X += GameStatistics.Speed;
                     break;
                 case Direction.Down:
-                    GameStatistics.SnakeHeadObject._Position._Y += GameStatistics.Speed;
+                    GameStatistics.SnakeHeadObject.Position.Y += GameStatistics.Speed;
                     break;
             }
 
             // HANDLES SNAKE GOING OFF MAP
 
-            if (GameStatistics.SnakeHeadObject._Position._X <= 0 || GameStatistics.SnakeHeadObject._Position._X + GameStatistics.SnakeHeadObject._SizeX >= WindowWidth
-                || GameStatistics.SnakeHeadObject._Position._Y <= 0 || GameStatistics.SnakeHeadObject._Position._Y + GameStatistics.SnakeHeadObject._SizeY >= WindowHeight)
-            { _ = GameStatistics.GameOver(); }
+            if (GameStatistics.SnakeHeadObject.Position.X <= 0 || GameStatistics.SnakeHeadObject.Position.X + GameStatistics.SnakeHeadObject.SizeX >= WindowWidth
+                || GameStatistics.SnakeHeadObject.Position.Y <= 0 || GameStatistics.SnakeHeadObject.Position.Y + GameStatistics.SnakeHeadObject.SizeY >= WindowHeight)
+                    { _ = GameStatistics.GameOver(); }
 
             // HANDLES COLLECTING APPLE
 
-            if (FindDistance(GameStatistics.SnakeHeadObject._Position, GameStatistics.AppleObject._Position) < (int)PixelDistances.FromSnakeToAppleForCollection)
+            if (FindDistance(GameStatistics.SnakeHeadObject.Position, GameStatistics.AppleObject.Position) < (int)PixelDistance.SnakeToAppleCollection)
             {
                 GameStatistics.IncreaseScore();
-                GameStatistics.SnakeParts.Add(new SnakeBody(GameStatistics.SnakeParts[GameStatistics.SnakeParts.Count - 1]._Position));
+                GameStatistics.SnakeParts.Add(new SnakeBody(GameStatistics.SnakeParts[GameStatistics.SnakeParts.Count - 1].Position));
 
-                SetRandomPosition(GameStatistics.AppleObject, GameStatistics.SnakeHeadObject._Position);
+                SetRandomPosition(GameStatistics.AppleObject, GameStatistics.SnakeHeadObject.Position);
             }
         }
 
@@ -79,19 +79,19 @@ namespace Snake_Game
             foreach (var snakePart in GameStatistics.SnakeParts)
             {
                 _spriteBatch.Draw(_pixel,
-                    new Rectangle(snakePart._Position._X, snakePart._Position._Y, snakePart._SizeX, snakePart._SizeY),
+                    new Rectangle(snakePart.Position.X, snakePart.Position.Y, snakePart.SizeX, snakePart.SizeY),
                     Color.Green
                 );
             }
 
             _spriteBatch.Draw(_appleSprite,
-                new Rectangle(GameStatistics.AppleObject._Position._X, GameStatistics.AppleObject._Position._Y, GameStatistics.AppleObject._SizeX, GameStatistics.AppleObject._SizeY),
+                new Rectangle(GameStatistics.AppleObject.Position.X, GameStatistics.AppleObject.Position.Y, GameStatistics.AppleObject.SizeX, GameStatistics.AppleObject.SizeY),
                 Color.Red
             );
 
             _spriteBatch.DrawString(
                 _font,
-                $"Score: {GameStatistics._Score}",
+                $"Score: {GameStatistics.Score}",
                 new Vector2(0, 0),
                 Color.Red
             );
@@ -105,15 +105,15 @@ namespace Snake_Game
         }
 
         private void DrawGameOver()
-        {
-            string deathText = "You died!";
+        {;
+            string deathText = $"{DeathText}\nScore: {GameStatistics.Score}";
             _spriteBatch.DrawString(
                 _font,
-                $"You died!\nScore: {GameStatistics._Score}",
-                new Vector2(CentrePoint._X, CentrePoint._Y),
+                deathText,
+                new Vector2(CentrePoint.X, CentrePoint.Y),
                 Color.Red,
                 0,
-                _font.MeasureString(deathText) / 2,
+                _font.MeasureString(DeathText) / 2,
                 2,
                 SpriteEffects.None,
                 0
