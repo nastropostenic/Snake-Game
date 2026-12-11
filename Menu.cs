@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Windows.Forms.VisualStyles;
 
 namespace Snake_Game
 {
@@ -28,102 +29,105 @@ namespace Snake_Game
                 _SizeY = sizeY;
             }
         }
+
         private void UpdateMenuSettings()
-       {
-           int currentPosition = _currentMouseState.X + offset;
+        {
+            if (_currentMouseState.LeftButton == ButtonState.Pressed && ScrollObject._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_previousMouseState.LeftButton != ButtonState.Pressed)
+                {
+                    holdingSlider = true;
+                    offset = ScrollObject._Position._X - _currentMouseState.Position.X;
+                }
+            }
 
-           double progress = ((ScrollObject._Position._X - ScrollWheel._Position._X) / Convert.ToDouble(ScrollWheel._SizeX)) + 0.5;
-           GameStatistics.Speed = Convert.ToInt32(progress * MaxSpeed);
+            int currentPosition = (int)Math.Clamp(_currentMouseState.X + offset, ScrollWheel._Position._X - (0.5 * ScrollWheel._SizeX), ScrollWheel._Position._X + 0.5 * ScrollWheel._SizeX);
 
-           if (_currentMouseState.LeftButton != ButtonState.Pressed)
-               { holdingSlider = false; }
+            double progress = ((ScrollObject._Position._X - ScrollWheel._Position._X) / Convert.ToDouble(ScrollWheel._SizeX)) + 0.5;
+            GameStatistics.Speed = Convert.ToInt32(progress * MaxSpeed);
 
-           if (_currentMouseState.LeftButton == ButtonState.Pressed && ScrollObject._ObjectDimensions.Contains(_currentMouseState.Position))
-           {
-               if (_previousMouseState.LeftButton != ButtonState.Pressed)
-               {
-                   holdingSlider = true;
-                   offset = FindDistance(new Coordinate(ScrollObject._Position._X, 0), new Coordinate(_currentMouseState.X, 0));
-               }
-           }
+            if (_currentMouseState.LeftButton != ButtonState.Pressed)
+                { holdingSlider = false; }
 
-           if (holdingSlider && ScrollWheel._ObjectDimensions.Contains(new Point(currentPosition, ScrollObject._Position._Y)))
-               { ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y); }
+            if (holdingSlider)
+                { ScrollObject._Position = new Coordinate(currentPosition, ScrollObject._Position._Y); }
 
-           if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position))
-           {
-               if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-               {
-                   holdingSlider = false;
-                   settings = false;
-               }
-           }
-       }
+            if (ExitSettings._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
+                {
+                    holdingSlider = false;
+                    settings = false;
+                }
+            }
+        }
 
-       private void DrawMenuSettings()
-       {
-           _spriteBatch.Draw(_testingBox,
-               ScrollWheel._ObjectDimensions,
-               Color.Black
-           );
-           _spriteBatch.Draw(_testingBox,
-               ScrollObject._ObjectDimensions,
-               Color.White
-           );
-           _spriteBatch.Draw(_testingBox,
-               ExitSettings._ObjectDimensions,
-               Color.Red
-           );
-           _spriteBatch.DrawString(
-               _font,
-               $"Speed: {GameStatistics.Speed}",
-               new Vector2(0, _font.LineSpacing),
-               Color.Red
-           );
-       }
-       private void UpdateGameMenu()
-       {
-           _previousMouseState = _currentMouseState;
-           _currentMouseState = Mouse.GetState();
+        private void DrawMenuSettings()
+        {
+            _spriteBatch.Draw(_testingBox,
+                ScrollWheel._ObjectDimensions,
+                Color.Black
+            );
+            _spriteBatch.Draw(_testingBox,
+                ScrollObject._ObjectDimensions,
+                Color.White
+            );
+            _spriteBatch.Draw(_testingBox,
+                ExitSettings._ObjectDimensions,
+                Color.Red
+            );
+            _spriteBatch.DrawString(
+                _font,
+                $"Speed: {GameStatistics.Speed}",
+                new Vector2(0, _font.LineSpacing),
+                Color.Red
+            );
+        }
 
-           if (settings)
-           {
-               UpdateMenuSettings();
-               return;
-           }
+        private void UpdateGameMenu()
+        {
+            _previousMouseState = _currentMouseState;
+            _currentMouseState = Mouse.GetState();
 
-           if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position))
-           {
-               if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                   { GameStatistics.StartGame(); }
-           }
-           if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position))
-           {
-               if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
-                   { settings = true; }
-           }
-       }
+            if (settings)
+            {
+                UpdateMenuSettings();
+                return;
+            }
 
-       private void DrawGameMenu()
-       {
-           if (settings)
-           {
-               DrawMenuSettings();
-               return;
-           }
+            if (StartObject._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
+                    { GameStatistics.StartGame(); }
+            }
 
-           _spriteBatch.Draw(_testingBox,
-               StartObject._ObjectDimensions,
-               Color.Red
-           );
-           _spriteBatch.Draw(_testingBox,
-               SettingsObject._ObjectDimensions,
-               Color.Blue
-           );
-           _spriteBatch.Draw(_testingBox,
-               InfoObject._ObjectDimensions,
-               Color.Black
-           );
-       }
+            if (SettingsObject._ObjectDimensions.Contains(_currentMouseState.Position))
+            {
+                if (_currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released)
+                    { settings = true; }
+            }
+        }
+
+        private void DrawGameMenu()
+        {
+            if (settings)
+            {
+                DrawMenuSettings();
+                return;
+            }
+
+            _spriteBatch.Draw(_testingBox,
+                StartObject._ObjectDimensions,
+                Color.Red
+            );
+            _spriteBatch.Draw(_testingBox,
+                SettingsObject._ObjectDimensions,
+                Color.Blue
+            );
+            _spriteBatch.Draw(_testingBox,
+                InfoObject._ObjectDimensions,
+                Color.Black
+            );
+        }
     }
 }
