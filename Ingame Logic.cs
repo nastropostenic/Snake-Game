@@ -78,14 +78,20 @@ namespace SnakeGame
         {
             foreach (var snakePart in GameStatistics.SnakeParts)
             {
-                _spriteBatch.Draw(_pixel,
-                    new Rectangle(snakePart.Position.X, snakePart.Position.Y, snakePart.SizeX, snakePart.SizeY),
+                _spriteBatch.Draw(
+                    _pixel,
+                    new Rectangle(
+                        snakePart.Position.X, snakePart.Position.Y, snakePart.SizeX, snakePart.SizeY
+                    ),
                     Color.Green
                 );
             }
 
-            _spriteBatch.Draw(_appleSprite,
-                new Rectangle(GameStatistics.AppleObject.Position.X, GameStatistics.AppleObject.Position.Y, GameStatistics.AppleObject.SizeX, GameStatistics.AppleObject.SizeY),
+            _spriteBatch.Draw(
+                _appleSprite,
+                new Rectangle(
+                    GameStatistics.AppleObject.Position.X, GameStatistics.AppleObject.Position.Y, GameStatistics.AppleObject.SizeX, GameStatistics.AppleObject.SizeY
+                ),
                 Color.Red
             );
 

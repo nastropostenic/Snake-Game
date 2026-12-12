@@ -57,15 +57,18 @@ namespace SnakeGame
 
         private void DrawMenuSettings()
         {
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 ScrollWheel._ObjectDimensions,
                 Color.Black
             );
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 ScrollObject._ObjectDimensions,
                 Color.White
             );
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 ExitSettings._ObjectDimensions,
                 Color.Red
             );
@@ -97,15 +100,18 @@ namespace SnakeGame
             if (inSettings)
                 { DrawMenuSettings(); return; }
 
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 StartObject._ObjectDimensions,
                 Color.Red
             );
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 SettingsObject._ObjectDimensions,
                 Color.Blue
             );
-            _spriteBatch.Draw(_testingBox,
+            _spriteBatch.Draw(
+                _testingBox,
                 InfoObject._ObjectDimensions,
                 Color.Black
             );
