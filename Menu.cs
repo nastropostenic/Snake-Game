@@ -32,8 +32,10 @@ namespace SnakeGame
 
         private void UpdateMenuSettings()
         {
-            bool scrollObjectSelected = ScrollObject._ObjectDimensions.Contains(s_currentMouseState.Position);
+            if (ExitSettings._ObjectDimensions.Contains(s_currentMouseState.Position) && CheckMouseClick(MouseAction.Click))
+                { inSettings = false; return; }
 
+            bool scrollObjectSelected = ScrollObject._ObjectDimensions.Contains(s_currentMouseState.Position);
             if (scrollObjectSelected && CheckMouseClick(MouseAction.Click))
             { 
                 offset = ScrollObject.Position.X - s_currentMouseState.Position.X;
@@ -41,7 +43,6 @@ namespace SnakeGame
             }
 
             int currentPosition = (int)Math.Clamp(s_currentMouseState.X + offset, ScrollWheel.Position.X - (0.5 * ScrollWheel.SizeX), ScrollWheel.Position.X + 0.5 * ScrollWheel.SizeX);
-
             double progress = ((ScrollObject.Position.X - ScrollWheel.Position.X) / Convert.ToDouble(ScrollWheel.SizeX)) + 0.5;
             GameStatistics.Speed = Convert.ToInt32(progress * MaxSpeed);
 
@@ -50,9 +51,6 @@ namespace SnakeGame
 
             if (sliderHeld && CheckMouseClick(MouseAction.Hold))
                 { ScrollObject.Position = new Coordinate(currentPosition, ScrollObject.Position.Y); }
-
-            if (ExitSettings._ObjectDimensions.Contains(s_currentMouseState.Position) && CheckMouseClick(MouseAction.Click))
-                { inSettings = false; }
         }
 
         private void DrawMenuSettings()

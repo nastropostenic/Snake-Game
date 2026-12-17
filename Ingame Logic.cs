@@ -15,14 +15,11 @@ namespace SnakeGame
             {
                 GameStatistics.SnakeParts[i].OldPositions.Add(GameStatistics.SnakeParts[i].Position);
 
-                if (i < 1)
-                    { continue; }
-
-                if (GameStatistics.SnakeParts[i - 1].OldPositions.Count < FrameDelay)
+                if (i < 1   ||  GameStatistics.SnakeParts[i - 1].OldPositions.Count < FrameDelay)
                     { continue; }
 
                 if (FindDistance(GameStatistics.SnakeHeadObject.Position, GameStatistics.SnakeParts[i].Position) < (int)PixelDistance.BodyHeadCollision)
-                { _ = GameStatistics.GameOver(); }
+                    { _ = GameStatistics.GameOver(); }
 
                 GameStatistics.SnakeParts[i].Position = GameStatistics.SnakeParts[i - 1].OldPositions[0];
                 GameStatistics.SnakeParts[i - 1].OldPositions.RemoveAt(0);
