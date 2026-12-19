@@ -11,18 +11,15 @@ namespace SnakeGame
     {
         private static bool CheckMouseClick(MouseAction mouseAction)
         {
-            switch (mouseAction)
+            return mouseAction switch
             {
-                case MouseAction.Click:
-                    return (s_currentMouseState.LeftButton == ButtonState.Pressed && s_previousMouseState.LeftButton == ButtonState.Released);
-                case MouseAction.Hold:
-                    return (s_currentMouseState.LeftButton == ButtonState.Pressed && s_previousMouseState.LeftButton != ButtonState.Released);
-                case MouseAction.Release:
-                    return (s_currentMouseState.LeftButton == ButtonState.Released);
-                default:
-                    return false;
-            }
+                MouseAction.Click => (s_currentMouseState.LeftButton == ButtonState.Pressed && s_previousMouseState.LeftButton == ButtonState.Released),
+                MouseAction.Hold => (s_currentMouseState.LeftButton == ButtonState.Pressed && s_previousMouseState.LeftButton != ButtonState.Released),
+                MouseAction.Release => (s_currentMouseState.LeftButton == ButtonState.Released),
+                _ => false
+            };
         }
+
         private static int FindDistance(Coordinate point1, Coordinate point2)
         {
             return Convert.ToInt32(
